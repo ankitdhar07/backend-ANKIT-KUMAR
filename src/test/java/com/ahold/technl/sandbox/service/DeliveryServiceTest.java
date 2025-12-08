@@ -29,12 +29,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Comprehensive unit tests for DeliveryService.
+ * Unit tests for DeliveryService.
  *
  * <p>These tests cover delivery creation, retrieval, business summary calculations, and error
- * handling scenarios to ensure robust service functionality.
- *
- * @author Backend Service Team
+ * handling scenarios.
  */
 @DisplayName("DeliveryService Unit Tests")
 class DeliveryServiceTest {
@@ -55,7 +53,11 @@ class DeliveryServiceTest {
   void testCreateDeliverySuccess() {
     CreateDeliveryRequest request =
         new CreateDeliveryRequest(
-            "AHV-589", "Stationsstraat 12, 1234 AB Amsterdam", Instant.now(), null, new DeliveryStatus.InProgress());
+        "AHV-589",
+        "Stationsstraat 12, 1234 AB Amsterdam",
+        Instant.now(),
+        null,
+        DeliveryStatus.IN_PROGRESS);
 
     Delivery entity = Delivery.builder().vehicleId(request.vehicleId()).build();
     Delivery savedDelivery =
@@ -72,7 +74,7 @@ class DeliveryServiceTest {
             savedDelivery.getAddress(),
             request.startedAt(),
             null,
-            new DeliveryStatus.InProgress());
+          DeliveryStatus.IN_PROGRESS);
 
     when(deliveryMapper.toEntity(request)).thenReturn(entity);
     when(deliveryRepository.save(any(Delivery.class))).thenReturn(savedDelivery);

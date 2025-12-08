@@ -10,11 +10,7 @@ import org.mapstruct.MappingConstants;
  * Mapper for converting invoice-related objects between different layers.
  *
  * <p>This mapper provides type-safe transformations between invoice DTOs and responses using
- * MapStruct's compile-time code generation. It ensures consistency and eliminates manual mapping
- * boilerplate.
- *
- * @author Backend Service Team
- * @version 1.0
+ * MapStruct's compile-time code generation.
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface InvoiceMapper {

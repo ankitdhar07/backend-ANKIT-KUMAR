@@ -5,7 +5,6 @@ import com.ahold.technl.sandbox.client.dto.CreateInvoiceRequest;
 import com.ahold.technl.sandbox.client.dto.CreateInvoiceResponse;
 import com.ahold.technl.sandbox.dto.InvoiceResponse;
 import com.ahold.technl.sandbox.entity.Delivery;
-import com.ahold.technl.sandbox.exception.InvoiceServiceException;
 import com.ahold.technl.sandbox.mapper.InvoiceMapper;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Service for managing invoice operations across multiple deliveries.
  *
  * <p>This service handles the business logic for sending invoices to the third-party invoice
- * service with resilience and error handling. It supports parallel processing using virtual
- * threads for optimal performance on I/O-bound operations.
- *
+ * service.
  * @author Backend Service Team
  * @version 1.0
  */
@@ -54,8 +51,6 @@ public class InvoiceService {
    *
    * @param deliveryIds list of delivery identifiers to process
    * @return list of successfully created invoices (may be partial)
-   * @throws InvoiceServiceException if no invoices could be processed or if processing fails
-   *     critically
    */
   @Transactional(readOnly = true)
   public List<InvoiceResponse> sendInvoices(List<UUID> deliveryIds) {
@@ -143,8 +138,7 @@ public class InvoiceService {
    *
    * @param futures list of futures containing optional invoice responses
    * @param totalRequests total number of requests processed
-   * @return list of successfully created invoices
-   * @throws InvoiceServiceException if no invoices could be successfully processed
+  * @return list of successfully created invoices (may be empty if none succeed)
    */
   private List<InvoiceResponse> collectResults(
       List<CompletableFuture<Optional<InvoiceResponse>>> futures, int totalRequests) {
@@ -164,8 +158,9 @@ public class InvoiceService {
           String.format(
               "No invoices could be successfully processed. Attempted: %d, Successful: 0",
               totalRequests);
-      log.error(errorMsg);
-      throw new InvoiceServiceException(errorMsg);
+      log.warn(errorMsg);
+      // Return empty list to avoid failing the entire batch; caller responds with 200 + []
+      return results;
     }
 
     log.info(

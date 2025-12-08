@@ -17,6 +17,11 @@ public class InvoiceClient {
 
   private final WebClient invoiceWebClient;
 
+  /**
+   * Posts invoice creation requests to the external invoice service with retry and circuit breaker
+   * protections.
+   */
+
   @Retry(name = "invoice-service")
   @CircuitBreaker(name = "invoice-service", fallbackMethod = "invoiceFallback")
   public CreateInvoiceResponse createInvoice(CreateInvoiceRequest request) {
@@ -36,6 +41,8 @@ public class InvoiceClient {
     }
   }
 
+  /** Fallback invoked by Resilience4j when the invoice service is unavailable. */
+  @SuppressWarnings("unused") // used by Resilience4j
   private CreateInvoiceResponse invoiceFallback(CreateInvoiceRequest request, Exception ex) {
     log.warn(
         "Circuit breaker triggered for delivery {}. Service unavailable: {}",

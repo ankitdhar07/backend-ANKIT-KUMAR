@@ -121,10 +121,10 @@ services:
 
   # PgAdmin - PostgreSQL Admin UI
   pgadmin:
-    image: dpage/pgadmin4:7.0
+    image: dpage/pgadmin4:9.10.0
     container_name: pgadmin
     environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@local
+      - PGADMIN_DEFAULT_EMAIL=admin@example.com
       - PGADMIN_DEFAULT_PASSWORD=admin
       - PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=False
       - PGADMIN_CONFIG_COOKIE_DEFAULT_SECURE=False

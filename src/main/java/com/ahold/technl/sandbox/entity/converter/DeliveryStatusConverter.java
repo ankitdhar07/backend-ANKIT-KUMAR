@@ -4,10 +4,7 @@ import com.ahold.technl.sandbox.entity.DeliveryStatus;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-/**
- * JPA converter for DeliveryStatus sealed interface. Converts between sealed interface types and
- * database string representation.
- */
+/** JPA converter for DeliveryStatus enum to persist string values. */
 @Converter(autoApply = true)
 public class DeliveryStatusConverter implements AttributeConverter<DeliveryStatus, String> {
 
@@ -17,11 +14,7 @@ public class DeliveryStatusConverter implements AttributeConverter<DeliveryStatu
       return null;
     }
 
-    // Pattern matching to convert to string
-    return switch (status) {
-      case DeliveryStatus.InProgress ignored -> "IN_PROGRESS";
-      case DeliveryStatus.Delivered ignored -> "DELIVERED";
-    };
+    return status.name();
   }
 
   @Override
@@ -30,6 +23,6 @@ public class DeliveryStatusConverter implements AttributeConverter<DeliveryStatu
       return null;
     }
 
-    return DeliveryStatus.fromString(dbData);
+    return DeliveryStatus.from(dbData);
   }
 }

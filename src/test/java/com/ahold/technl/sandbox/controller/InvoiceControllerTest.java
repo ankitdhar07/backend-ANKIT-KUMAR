@@ -11,10 +11,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * Simple unit tests for InvoiceController using a small hand-written stub for InvoiceService. These
- * tests avoid Mockito and Spring test wiring to remain straightforward and easy to understand.
- */
+
 class InvoiceControllerTest {
 
   @Test

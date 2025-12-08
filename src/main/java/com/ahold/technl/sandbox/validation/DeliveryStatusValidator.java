@@ -17,10 +17,9 @@ public class DeliveryStatusValidator
 
     context.disableDefaultConstraintViolation();
 
-    // Java 21 pattern matching with switch
     return switch (request.status()) {
-      case DeliveryStatus.InProgress ignored -> validateInProgress(request, context);
-      case DeliveryStatus.Delivered ignored -> validateDelivered(request, context);
+      case IN_PROGRESS -> validateInProgress(request, context);
+      case DELIVERED -> validateDelivered(request, context);
     };
   }
 

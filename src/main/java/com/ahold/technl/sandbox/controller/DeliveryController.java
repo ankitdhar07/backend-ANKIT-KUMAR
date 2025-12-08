@@ -19,13 +19,11 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @Validated
 @RestController
-@RequestMapping("/deliveries")
 @RequiredArgsConstructor
 @Tag(name = "Delivery Management", description = "APIs for managing delivery operations")
 public class DeliveryController {
@@ -34,20 +32,18 @@ public class DeliveryController {
 
   @Operation(
       summary = "Create a new delivery",
-      description =
-          "Creates a new delivery with the provided details. "
-              + "Status IN_PROGRESS requires finishedAt to be null. "
-              + "Status DELIVERED requires finishedAt to be provided.")
+        description = "Creates a new delivery with the provided details. "
+          + "Status IN_PROGRESS requires finishedAt to be null. "
+          + "Status DELIVERED requires finishedAt to be provided.")
   @ApiResponses(
       value = {
         @ApiResponse(
-            responseCode = "201",
-            description = "Delivery created successfully",
+            responseCode = "201", description = "Delivery created successfully",
             content = @Content(schema = @Schema(implementation = DeliveryResponse.class))),
         @ApiResponse(responseCode = "400", description = "Invalid request data"),
         @ApiResponse(responseCode = "500", description = "Internal server error")
       })
-  @PostMapping
+  @PostMapping("/deliveries")
   public ResponseEntity<DeliveryResponse> createDelivery(
       @Valid @RequestBody CreateDeliveryRequest request) {
     log.info("Creating delivery for vehicle: {}", request.vehicleId());
@@ -58,23 +54,19 @@ public class DeliveryController {
 
   @Operation(
       summary = "Get business summary for yesterday",
-      description =
-          "Returns summary statistics for deliveries started yesterday in Amsterdam timezone")
+        description = "Returns summary statistics for deliveries started yesterday in Amsterdam timezone")
   @ApiResponses(
       value = {
         @ApiResponse(
-            responseCode = "200",
-            description = "Summary retrieved successfully",
+            responseCode = "200", description = "Summary retrieved successfully",
             content = @Content(schema = @Schema(implementation = BusinessSummaryResponse.class))),
         @ApiResponse(responseCode = "500", description = "Internal server error")
       })
-  @GetMapping("/business-summary")
+  @GetMapping("/deliveries/business-summary")
   public ResponseEntity<BusinessSummaryResponse> getBusinessSummary() {
     log.info("Retrieving yesterday's business summary");
     BusinessSummaryResponse summary = deliveryService.getYesterdayBusinessSummary();
-    log.info(
-        "Business summary: {} deliveries, {} min avg",
-        summary.deliveries(),
+    log.info("Business summary: {} deliveries, {} min avg", summary.deliveries(),
         summary.averageMinutesBetweenDeliveryStart());
     return ResponseEntity.ok(summary);
   }

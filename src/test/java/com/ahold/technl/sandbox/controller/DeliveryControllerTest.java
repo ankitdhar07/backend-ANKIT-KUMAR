@@ -12,10 +12,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * Lightweight unit tests for DeliveryController. Uses a small hand-written stub for DeliveryService
- * to keep tests simple and free of Spring test wiring or Mockito.
- */
+
 class DeliveryControllerTest {
 
   @Test
@@ -23,9 +20,9 @@ class DeliveryControllerTest {
     UUID id = UUID.randomUUID();
     DeliveryResponse resp =
         new DeliveryResponse(
-            id, "AHV123", "1 Main St", Instant.now(), null, new DeliveryStatus.InProgress());
+        id, "AHV123", "1 Main St", Instant.now(), null, DeliveryStatus.IN_PROGRESS);
 
-    // Simple stub implementation - native Java, no Mockito
+ 
     DeliveryService stubService =
         new DeliveryService(null, null) {
           @Override
@@ -38,7 +35,7 @@ class DeliveryControllerTest {
 
     CreateDeliveryRequest req =
         new CreateDeliveryRequest(
-            "AHV123", "1 Main St", Instant.now(), null, new DeliveryStatus.InProgress());
+        "AHV123", "1 Main St", Instant.now(), null, DeliveryStatus.IN_PROGRESS);
 
     var responseEntity = controller.createDelivery(req);
 
@@ -61,7 +58,7 @@ class DeliveryControllerTest {
 
     CreateDeliveryRequest req =
         new CreateDeliveryRequest(
-            "AHV123", "1 Main St", Instant.now(), null, new DeliveryStatus.InProgress());
+        "AHV123", "1 Main St", Instant.now(), null, DeliveryStatus.IN_PROGRESS);
 
     assertThrows(IllegalArgumentException.class, () -> controller.createDelivery(req));
   }

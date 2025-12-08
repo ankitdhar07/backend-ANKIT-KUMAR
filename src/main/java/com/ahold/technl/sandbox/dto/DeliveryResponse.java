@@ -9,8 +9,8 @@ import java.util.UUID;
 /**
  * Response DTO for delivery information.
  *
- * <p>This record represents a delivery entity in the API response layer with comprehensive
- * documentation and JSON formatting for consistency across API endpoints.
+ * <p>This record represents a delivery entity in the API response layer 
+ * and JSON formatting for consistency across API endpoints.
  */
 @Schema(description = "Delivery information response (Netherlands specific)")
 public record DeliveryResponse(
@@ -39,5 +39,4 @@ public record DeliveryResponse(
         @Schema(description = "Delivery finish timestamp", example = "2023-10-09T16:30:00.000+02:00")
         Instant finishedAt,
     @Schema(description = "Delivery status", example = "IN_PROGRESS") DeliveryStatus status) {
-  // Response records do not require validation annotations
 }

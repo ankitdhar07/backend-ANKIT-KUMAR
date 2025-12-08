@@ -12,7 +12,6 @@ import com.ahold.technl.sandbox.client.dto.CreateInvoiceResponse;
 import com.ahold.technl.sandbox.dto.InvoiceResponse;
 import com.ahold.technl.sandbox.entity.Delivery;
 import com.ahold.technl.sandbox.exception.DeliveryNotFoundException;
-import com.ahold.technl.sandbox.exception.InvoiceServiceException;
 import com.ahold.technl.sandbox.mapper.InvoiceMapper;
 import java.time.Instant;
 import java.util.List;
@@ -23,8 +22,6 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for InvoiceService covering successful and failure scenarios.
- *
- * @author Backend Service Team
  */
 @DisplayName("InvoiceService Unit Tests")
 class InvoiceServiceTest {
@@ -100,12 +97,8 @@ class InvoiceServiceTest {
     when(deliveryService.findById(deliveryId2))
         .thenThrow(new DeliveryNotFoundException(deliveryId2));
 
-    try {
-      invoiceService.sendInvoices(List.of(deliveryId1, deliveryId2));
-      assertTrue(false, "Should have thrown InvoiceServiceException");
-    } catch (InvoiceServiceException e) {
-      assertTrue(e.getMessage().contains("No invoices could be successfully processed"));
-    }
+    List<InvoiceResponse> responses = invoiceService.sendInvoices(List.of(deliveryId1, deliveryId2));
+    assertTrue(responses.isEmpty(), "Should return empty list when all deliveries fail");
   }
 
   /**

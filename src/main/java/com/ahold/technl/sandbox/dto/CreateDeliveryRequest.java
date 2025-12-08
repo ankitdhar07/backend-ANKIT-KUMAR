@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
+/** Payload for creating a delivery with validation for status and Dutch vehicle IDs. */
 @ValidDeliveryStatus
 @Schema(description = "Request to create a new delivery")
 public record CreateDeliveryRequest(
@@ -18,8 +19,6 @@ public record CreateDeliveryRequest(
      * The plates use various formats like AA-99-99, 99-AA-99, 99-AAA-9, etc.,
      * with hyphens often used for readability but not part of the core identifier
      * in RDW systems.
-     * Letters C, Q, M, W are not used, and some combinations are banned (e.g., SS,
-     * SD, NSB).
      */
     @NotBlank(message = "Vehicle registration number (kenteken) is required")
         @Size(
