@@ -1,22 +1,148 @@
-version: '3'
+version: '3.8'
 
 services:
+  # Mock Invoice Service - Third-party API simulation
   mock-api:
-    image: "wiremock/wiremock:3.5.2"
+    image: "wiremock/wiremock:3.13.2"
+    container_name: mock-api
     ports:
       - "8000:8000"
     volumes:
       - ./wiremock/mappings:/home/wiremock/mappings
     entrypoint: ["/docker-entrypoint.sh", "--port=8000"]
-  #database:
-    #
+    networks:
+      - delivery-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/__admin || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16.11-alpine3.23
+    container_name: delivery-postgres
+    environment:
+      POSTGRES_DB: deliverydb
+      POSTGRES_USER: delivery_user
+      POSTGRES_PASSWORD: delivery_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - delivery-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delivery_user -d deliverydb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # Database Migration Service
+  flyway:
+    image: flyway/flyway:11.18.0-alpine
+    container_name: flyway-migration
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - FLYWAY_URL=jdbc:postgresql://postgres:5432/deliverydb
+      - FLYWAY_USER=delivery_user
+      - FLYWAY_PASSWORD=delivery_pass
+      - FLYWAY_LOCATIONS=filesystem:/flyway/sql
+    volumes:
+      - ./src/main/resources/db/migration:/flyway/sql:ro
+    command: ["migrate"]
+    networks:
+      - delivery-network
+
+  # Spring Boot Application - Delivery Service
   application:
     build:
       context: .
       dockerfile: Dockerfile
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
+    container_name: delivery-service
     ports:
       - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/deliverydb
+      - SPRING_DATASOURCE_USERNAME=delivery_user
+      - SPRING_DATASOURCE_PASSWORD=delivery_pass
+      - INVOICE_SERVICE_BASE_URL=http://mock-api:8000
     depends_on:
-      - mock-api
+      mock-api:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    networks:
+      - delivery-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Prometheus - Metrics Collection
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - delivery-network
+    depends_on:
+      - application
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+
+  # Grafana - Metrics Visualization
+  grafana:
+    image: grafana/grafana:12.1.4
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - delivery-network
+    depends_on:
+      - prometheus
+
+  # PgAdmin - PostgreSQL Admin UI
+  pgadmin:
+    image: dpage/pgadmin4:7.0
+    container_name: pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@local
+      - PGADMIN_DEFAULT_PASSWORD=admin
+      - PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=False
+      - PGADMIN_CONFIG_COOKIE_DEFAULT_SECURE=False
+    ports:
+      - "5050:80"
+    networks:
+      - delivery-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+networks:
+  delivery-network:
+    driver: bridge

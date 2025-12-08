@@ -1,0 +1,27 @@
+# Production profile
+invoice:
+  service:
+    base-url: "http://mock-api:8000"
+    timeout-seconds: 5
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+  datasource:
+    # In production these should be provided via environment variables
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/deliverydb}
+    username: ${SPRING_DATASOURCE_USERNAME:delivery_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:delivery_pass}
+
+logging:
+  level:
+    root: INFO
+    org.springframework: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
