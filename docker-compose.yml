@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Mock Invoice Service - Third-party API simulation
   mock-api:
